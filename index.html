@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>昼序 · Dayline</title>
+<link rel="icon" href="/logo.png"><link rel="stylesheet" href="/style.css"><script defer src="/ui.js"></script></head>
+<body class="dark">
+<header><div class="wrap top"><div class="brand"><img src="/logo.png" alt="">昼序 <span>Dayline</span></div>
+<nav><button class="active" data-tab="home">概览</button><button data-tab="library">项目收藏 <small id="count">0</small></button><button data-tab="settings">设置</button></nav>
+<div class="tools"><button class="square" title="刷新天气和项目" id="refresh" data-i="refresh"></button><span></span><button id="theme" title="切换界面主题"></button></div></div></header>
+<main class="wrap">
+<section id="home" class="page">
+<div class="heading"><h1 id="hello">你好</h1><div class="meta"><span data-i="map"></span>北京<span class="dot"></span><span id="date"></span><span class="split"></span><b id="time"></b></div></div>
+<div class="grid">
+<div class="column">
+<article class="card lightCard">
+<div class="sky" id="sky">
+<svg id="land" preserveAspectRatio="xMidYMid slice" viewBox="0 0 600 240" aria-hidden="true">
+<defs>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#132654"/><stop offset=".4" stop-color="#394888"/><stop offset=".72" stop-color="#9a7caa"/><stop offset="1" stop-color="#ffb584"/></linearGradient>
+<linearGradient id="dawn" x2=".28" y2="1"><stop stop-color="#466d96"/><stop offset=".43" stop-color="#e79c74"/><stop offset=".83" stop-color="#ffce8c"/><stop offset="1" stop-color="#fae1ba"/></linearGradient>
+<linearGradient id="veil"><stop stop-color="#0c183e" stop-opacity=".64"/><stop offset=".72" stop-color="#172449" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffecd1" stop-opacity=".32"/><stop offset="1" stop-color="#ffecd1" stop-opacity="0"/></radialGradient>
+<path id="pine" d="M0 0 L-3 10 -1.6 9 -5 17 -2.5 16 -7 24 -3 23 -9 32 -4 31 -10 38 10 38 4 31 9 32 3 23 7 24 2.5 16 5 17 1.6 9 3 10Z"/>
+</defs>
+<rect width="600" height="240" class="skybg"/>
+<g class="nightOnly" id="stars"></g>
+<g class="nightOnly"><path d="M283 77l51 -31 -45 30z" fill="#ffedce" opacity=".8"/><circle cx="466" cy="74" r="69" fill="url(#glow)"/><path d="M461 48a27 27 0 1 0 28 40 28 28 0 0 1-28-40" fill="#fff3d4"/></g>
+<g class="dayOnly"><circle cx="465" cy="92" r="106" fill="url(#glow)"/><circle cx="465" cy="92" r="35" fill="#fff6cc"/><path d="M365 66q5 -4 10 0 5-6 11-5m-40 14q5-4 8 0 3-5 8-4" fill="none" stroke="#514356" stroke-width="1.6"/></g>
+<path class="ridge1" d="M0 137L60 126 80 133 144 104 172 115 210 140 238 132 267 144 308 130 354 152 380 145 405 132 433 147 447 146 510 112 536 124 551 118 575 130 600 108V240H0Z"/>
+<path class="ridge2" d="M0 164L105 123 123 131 182 149 219 154 286 145 320 157 351 160 382 171 424 164 456 155 480 152 564 121 600 144V240H0Z"/>
+<path class="ridge3" d="M0 153L28 142 76 148 112 154 147 153 183 167 228 172 276 186 309 182 336 189 398 186 435 175 474 172 514 157 551 153 582 144 600 147V240H0Z"/>
+<g class="ridge4"><path d="M0 159Q92 172 161 204L287 225 424 218 494 197 600 169V250H0Z"/><g id="pines"></g></g>
+<path class="ridge5" d="M0 185C128 215 231 236 362 230S550 186 600 184V240H0Z"/>
+<rect width="600" height="240" fill="url(#veil)"/>
+</svg>
+<div class="over"><div class="row"><strong class="line"><span data-i="monitor"></span>显示器亮度</strong><span class="period" id="period"></span></div>
+<div class="reading"><span id="bright">—</span><small>%</small></div>
+<div class="line device" id="device">正在连接显示器…</div>
+<div class="slide"><span data-i="dim"></span><input id="manual" aria-label="手动调节亮度" type="range" min="0" max="100" disabled><span data-i="sun"></span></div>
+</div></div>
+<div class="autoBox">
+<div class="row"><label class="line autoLabel" for="auto">自动调光</label><div class="line"><button id="resume" class="link" hidden>立即恢复</button><label class="toggle"><input id="auto" type="checkbox" aria-label="自动调光"><span></span></label></div></div>
+<div class="presets">
+<button class="preset" data-edit="light"><span class="tint sun" data-i="sunrise"></span><span>日出 <em id="rise">--:--</em></span><b id="dayVal">60%</b></button>
+<button class="preset" data-edit="dark"><span class="tint moon" data-i="moon"></span><span>日落 <em id="set">--:--</em></span><b id="nightVal">30%</b></button>
+</div>
+<div class="row"><div id="status" class="muted"></div><button class="link" id="detect">重新检测</button></div></div></article>
+<article class="card ram"><div class="row"><strong class="line"><span data-i="chip"></span>内存占用</strong><span class="muted" id="windowLabel">正在采样</span></div>
+<div class="ramgrid"><div><div class="stat" id="percent">—</div><div class="muted" id="bytes"></div></div>
+<svg viewBox="0 0 300 72" preserveAspectRatio="none" id="chart" aria-label="内存趋势"><defs><linearGradient id="green" x2="0" y2="1"><stop stop-color="#32bd9c" stop-opacity=".35"/><stop offset="1" stop-color="#32bd9c" stop-opacity=".01"/></linearGradient></defs>
+<path d="M0 12H300M0 38H300M0 65H300" stroke="currentColor" stroke-dasharray="4 5" opacity=".13"/><path id="area" fill="url(#green)"/><path id="trace" stroke="var(--green)" stroke-width="2.2" fill="none" vector-effect="non-scaling-stroke"/><circle id="tip" r="3" fill="var(--green)"/></svg></div></article>
+</div>
+<article class="card picks">
+<div class="row"><h2 class="line"><span data-i="github"></span>GitHub 今日精选</h2><button id="notifyLink" class="pill line" title="查看推送设置"><span data-i="bell"></span><span id="alarm">09:00</span></button></div>
+<div class="muted" id="feedInfo">获取公开项目中…</div>
+<div id="repos"></div>
+<div class="foot row"><a href="https://github.com/trending?since=daily" id="seeMore" target="_blank" rel="noopener" class="line">查看 GitHub 趋势榜 <span data-i="arrow"></span></a><button class="link line" data-tab="library">我的收藏 <span data-i="chevron"></span></button></div>
+</article>
+</div>
+<div class="bottom row"><span id="sync"></span><button data-tab="settings" class="link" id="weather"></button></div>
+</section>
+<section id="library" class="page" hidden>
+<div class="heading"><h1>项目收藏</h1><button class="link line" data-tab="home">返回概览</button></div>
+<article class="card inset"><h2 class="line"><span data-i="spark"></span>整理收藏</h2>
+<p id="summaryHint" class="muted"></p>
+<form id="ask" class="line"><input type="text" id="query" placeholder="例如，哪些项目适合本地开发？留空整理全部" maxlength="300"><button class="primary" id="summarize">检索并总结</button></form>
+<div id="result" hidden></div></article><div id="saved"></div>
+</section>
+<section id="settings" class="page" hidden>
+<div class="heading"><h1>设置</h1><button data-tab="home" class="link">返回概览</button></div>
+<div class="grid settingsGrid"><article class="card inset"><h2>日夜调光</h2><p class="muted">按北京时区切换，直接调至目标亮度。手动调节优先，自动模式将在次日 00:00 恢复。首次使用需打开自动调光。</p>
+<div class="setting row">日出后亮度 <button class="pill" data-edit="light" id="cfgDay"></button></div><div class="setting row">日落后亮度 <button class="pill" data-edit="dark" id="cfgNight"></button></div>
+<h3>北京 · 日出日落缓存</h3><div id="dates"></div><p class="muted">数据来自 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo ↗</a>。离线时沿用已缓存日期。超出覆盖范围将暂停自动调光，界面暂按 07:00 / 18:00 切换。</p>
+</article><article class="card inset"><h2>显示与通知</h2>
+<div class="setting row">外观<select id="themeSelect" aria-label="外观"><option value="auto">跟随日出日落</option><option value="light">日间</option><option value="dark">夜间</option></select></div>
+<div class="setting row">每日 09:00 · GitHub 精选<label class="toggle"><input id="notify" type="checkbox" aria-label="每日精选通知"><span></span></label></div>
+<p class="muted">每天发送一条包含 5 个仓库的 Windows 通知。错过后在当日启动或联网时补发。关闭窗口后仍在托盘运行，完全退出或关机期间无法推送。通知显示受 Windows 设置影响。</p>
+<h3>本地 RAG 总结</h3><p class="muted">默认在本机检索收藏的项目简介与 README 摘录，按关键词归类。可填入已安装的 Ollama 对话模型名称启用生成式总结，仅连接本机 11434 端口。留空使用本地摘录。</p>
+<form id="modelForm" class="line"><input type="text" id="model" placeholder="本地模型名称（可选）" maxlength="90"><button class="primary">保存</button></form>
+<p class="muted">本地数据目录 · %LOCALAPPDATA%\Dayline</p>
+<div class="setting row"><span>昼序 Dayline · 1.0</span><button id="quit" class="link">退出昼序</button></div>
+</article></div></section>
+</main>
+<dialog id="editor"><form id="presetForm"><div class="row"><h2 id="editTitle"></h2><button type="button" id="cancel" class="square" data-i="close" aria-label="关闭"></button></div>
+<div class="stat" id="editText"></div><input type="range" aria-label="预设亮度" id="editValue" min="0" max="100">
+<p class="muted">自动调光开启时，当前时段将应用新预设。今天的手动调整仍然优先。</p><button class="primary">保存预设</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
